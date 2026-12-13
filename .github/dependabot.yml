@@ -1,0 +1,57 @@
+# Dependabot configuration
+#
+# Security updates are separate from this file: GitHub vulnerability
+# alerts and automated security fixes are enabled in repository
+# settings, so Dependabot opens security PRs outside this schedule.
+# This file covers weekly version updates, grouped by ecosystem.
+#
+# Ecosystems present (verified against the tree):
+#   - npm: root package.json (`workspaces: ["packs/*"]`) + package-lock.json.
+#     packs/design-judges and packs/dev-loop are workspace members with
+#     no dependencies/devDependencies and no lockfiles of their own, so
+#     they are covered by the root entry and intentionally get no
+#     separate entries (which could create stray lockfiles).
+#   - github-actions: .github/workflows/ci.yml and release.yml.
+# No Dockerfiles exist in this repo, so there is no docker entry.
+#
+# Note: changesets/action in release.yml is pinned at v1. The current
+# major (v2) renames inputs (version -> version-script, commit ->
+# commit-message, title -> pr-title) and drops GITHUB_TOKEN env auth,
+# so it is a breaking change left for separate human review. The
+# minor/patch-only groups below surface it as a standalone major PR.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(deps)"
+      prefix-development: "chore(deps-dev)"
+      include: "scope"
+    groups:
+      npm-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(ci)"
+      include: "scope"
+    groups:
+      github-actions-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
